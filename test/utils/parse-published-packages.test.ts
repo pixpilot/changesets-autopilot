@@ -61,6 +61,42 @@ describe('parsePublishedPackageNames', () => {
     expect(Array.from(result)).toEqual(['@scope/my-package', 'single-package']);
   });
 
+  it('extracts package names from changesets v3 output', () => {
+    const output = `🦋 changeset v3.1.0
+
+These packages will be published as they were not found in the registry:
+@scope/not-yet-published@0.24.0
+0 packages are already published.
+\u001B[?25l◒  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ Publishing packages...
+\u001B[1G\u001B[J◇  Successfully published:
+\u001B[94m@pixpilot-private/stackforge\u001B[39m@\u001B[32m0.24.0\u001B[39m
+single-package@1.0.0
+\u001B[?25h\u001B[?25l◒  Creating git tags...
+\u001B[1G\u001B[J◇  Created git tags.
+\u001B[?25h`;
+    const result = parsePublishedPackageNames(output);
+    expect(Array.from(result)).toEqual([
+      '@pixpilot-private/stackforge',
+      'single-package',
+    ]);
+  });
+
+  it('reads the changesets v3 list when clack prefixes each line', () => {
+    const output = `◆  Successfully published:\r\n│  @scope/pkg-a@1.0.0\r\n│  @scope/pkg-b@2.0.0\r\n│\r\n◇  Created git tags.`;
+    const result = parsePublishedPackageNames(output);
+    expect(Array.from(result)).toEqual(['@scope/pkg-a', '@scope/pkg-b']);
+  });
+
+  it('does not count changesets v3 packages that failed to publish', () => {
+    const output = `◇  Successfully published:
+@scope/ok@1.0.0
+■  Some packages failed to publish:
+@scope/broken@1.0.0
+└ E403: Forbidden`;
+    const result = parsePublishedPackageNames(output);
+    expect(Array.from(result)).toEqual(['@scope/ok']);
+  });
+
   it('handles your exact example output format', () => {
     const output = `🦋  warn Received 404 for npm info "@pixpilot/p11"
 🦋  info npm info @pixpilot/p11
