@@ -1,3 +1,10 @@
+## [1.7.1](https://github.com/pixpilot/changesets-autopilot/compare/v1.7.0...v1.7.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* **publish:** read published packages from changesets v3 output ([b719505](https://github.com/pixpilot/changesets-autopilot/commit/b719505646cf4b90b4cb39ec58b4d564bf7ba12b))
+
 # [1.7.0](https://github.com/pixpilot/changesets-autopilot/compare/v1.6.1...v1.7.0) (2026-09-26)
 
 
